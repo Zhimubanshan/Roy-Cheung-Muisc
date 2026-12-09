@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALL FOR ROY CHEUNG</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif;}
+body{overflow-x:hidden;}
+#home-page{
+  min-height:100vh;
+  background:url("home-bg.png") center/cover no-repeat fixed;
+  backdrop-filter: blur(16px);
+  background-color:rgba(0,0,0,0.35);
+  padding:40px 20px;
+}
+.home-title{
+  text-align:center;color:#fff;font-size:32px;margin-bottom:36px;
+}
+.album-grid{
+  max-width:1000px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:24px;
+}
+.album-item{
+  cursor:pointer;
+  transition: transform 0.25s ease;
+}
+.album-item:hover{transform:scale(1.04);}
+.album-item img{
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);
+}
+.album-name{
+  color:#fff;
+  text-align:center;
+  margin-top:10px;
+  font-size:18px;
+}
+#player-page{
+  display:none;
+  min-height:100vh;
+  position:relative;
+}
+.player-bg{
+  position:absolute;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  background-color:rgba(0,0,0,0.35);
+  z-index:-1;
+}
+.back-btn{
+  position:absolute;
+  top:24px;
+  left:24px;
+  padding:8px 16px;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:16px;
+  z-index:10;
+}
+.player-wrap{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:60px;
+  padding:40px;
+  flex-wrap:wrap;
+}
+.vinyl-box{
+  position:relative;
+  width:360px;
+  height:360px;
+}
+.vinyl{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background:
+    radial-gradient(circle, #222 0 18%, #111 19% 32%, #222 33% 45%, #111 46% 58%, #222 59% 72%, #111 73% 85%, #222 86% 100%);
+  position:absolute;
+  animation: spin 8s linear infinite;
+  animation-play-state: paused;
+}
+.vinyl.play{animation-play-state: running;}
+.disc-center{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  object-fit:cover;
+}
+.tonearm{
+  width:240px;
+  height:6px;
+  background:#333;
+  position:absolute;
+  top:24px;
+  right:-30px;
+  transform-origin: left center;
+  transform: rotate(-24deg);
+  transition: transform 0.5s ease;
+  border-radius:3px;
+}
+.tonearm.play{transform: rotate(-6deg);}
+.crow{
+  position:absolute;
+  right:-16px;
+  top:-18px;
+  width:28px;height:28px;
+}
+.control-group{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  align-items:center;
+}
+.audio-el{width:320px;}
+.mode-btn{
+  padding:7px 14px;
+  border:none;
+  border-radius:8px;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  cursor:pointer;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+@media (max-width:900px){
+  .album-grid{grid-template-columns: repeat(2,1fr);}
+  .player-wrap{flex-direction:column;gap:30px;}
+}
+@media (max-width:550px){
+  .album-grid{grid-template-columns: 1fr;}
+}
+</style>
+</head>
+<body>
+<div id="home-page">
+  <h2 class="home-title">♪ Roy Cheung！It's For You❤~ ♪</h2>
+  <div class="album-grid" id="grid"></div>
+  <audio id="home-bgm" loop src="bg-music.mp3">
+</div>
+
+<div id="player-page">
+  <div class="player-bg" id="player-bg"></div>
+  <button class="back-btn" id="back">返回主页</button>
+  <div class="player-wrap">
+    <div class="vinyl-box">
+      <div class="vinyl" id="vinyl">
+        <img class="disc-center" id="disc-img" src="">
+      </div>
+      <div class="tonearm" id="arm">
+        <svg class="crow" viewBox="0 0 16 16">
+          <rect x="4" y="2" width="8" height="4" fill="#111"/>
+          <rect x="2" y="4" width="2" height="4" fill="#111"/>
+          <rect x="12" y="4" width="2" height="3" fill="#ff7722"/>
+          <rect x="5" y="6" width="2" height="2" fill="#fff"/>
+          <rect x="8" y="6" width="4" height="2" fill="#111"/>
+          <rect x="6" y="8" width="4" height="3" fill="#111"/>
+          <rect x="5" y="11" width="2" height="2" fill="#111"/>
+          <rect x="9" y="11" width="2" height="2" fill="#111"/>
+        </svg>
+      </div>
+    </div>
+    <div class="control-group">
+      <audio id="audio" controls class="audio-el">
+      <button class="mode-btn" id="modeBtn">顺序播放</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SONGS = [
+  {name:"初恋情人", cover:"cover1.png", disc:"disc1.png", audio:"audio1.mp3"},
+  {name:"富士山下", cover:"cover2.png", disc:"disc2.png", audio:"audio2.mp3"},
+  {name:"月半小夜曲", cover:"cover3.png", disc:"disc3.png", audio:"audio3.mp3"},
+  {name:"最爱", cover:"cover4.png", disc:"disc4.png", audio:"audio4.mp3"},
+  {name:"你来自哪颗星", cover:"cover5.png", disc:"disc5.png", audio:"audio5.mp3"},
+  {name:"白玫瑰", cover:"cover6.png", disc:"disc6.png", audio:"audio6.mp3"},
+  {name:"无尽的爱", cover:"cover7.png", disc:"disc7.png", audio:"audio7.mp3"},
+  {name:"半点心", cover:"cover8.png", disc:"disc8.png", audio:"audio8.mp3"},
+  {name:"饿狼传说", cover:"cover9.png", disc:"disc9.png", audio:"audio9.mp3"},
+];
+let currentIndex = 0;
+let isLoop = false;
+
+const homePage = document.getElementById("home-page");
+const playerPage = document.getElementById("player-page");
+const grid = document.getElementById("grid");
+const homeBgm = document.getElementById("home-bgm");
+const audio = document.getElementById("audio");
+const vinyl = document.getElementById("vinyl");
+const arm = document.getElementById("arm");
+const discImg = document.getElementById("disc-img");
+const playerBg = document.getElementById("player-bg");
+const backBtn = document.getElementById("back");
+const modeBtn = document.getElementById("modeBtn");
+
+SONGS.forEach((item, idx)=>{
+  const div = document.createElement("div");
+  div.className = "album-item";
+  div.innerHTML = `
+    <img src="${item.cover}" alt="">
+    <div class="album-name">${item.name}</div>
+  `;
+  div.onclick = ()=> openPlayer(idx);
+  grid.appendChild(div);
+})
+
+function openPlayer(i){
+  currentIndex = i;
+  loadSong(i);
+  homeBgm.pause();
+  homePage.style.display = "none";
+  playerPage.style.display = "block";
+}
+function loadSong(i){
+  const s = SONGS[i];
+  audio.src = s.audio;
+  discImg.src = s.disc;
+  playerBg.style.backgroundImage = `url(${s.cover})`;
+  audio.play().catch(()=>{});
+}
+backBtn.onclick = ()=>{
+  audio.pause();
+  vinyl.classList.remove("play");
+  arm.classList.remove("play");
+  playerPage.style.display = "none";
+  homePage.style.display = "block";
+  homeBgm.play().catch(()=>{});
+}
+audio.onplay = ()=>{
+  vinyl.classList.add("play");
+  arm.classList.add("play");
+}
+audio.onpause = audio.onended = ()=>{
+  vinyl.classList.remove("play");
+  arm.classList.remove("play");
+}
+audio.addEventListener("ended", ()=>{
+  if(isLoop){
+    audio.currentTime = 0;
+    audio.play();
+  }else{
+    if(currentIndex < SONGS.length -1){
+      currentIndex++;
+      loadSong(currentIndex);
+    }
+  }
+})
+modeBtn.onclick = ()=>{
+  isLoop = !isLoop;
+  modeBtn.innerText = isLoop ? "单曲循环" : "顺序播放";
+}
+document.body.addEventListener("click", ()=>{
+  if(homeBgm.paused) homeBgm.play().catch(()=>{});
+}, {once:true})
+</script>
+</body>
+</html>
